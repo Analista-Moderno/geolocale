@@ -2,8 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadingEl = document.getElementById('loading');
     const locationDataEl = document.getElementById('location-data');
     const errorMessageEl = document.getElementById('error-message');
-    const latValueEl = document.getElementById('lat-value');
-    const lngValueEl = document.getElementById('lng-value');
+    const coordsValueEl = document.getElementById('coords-value');
     const toastEl = document.getElementById('toast');
     const copyBtns = document.querySelectorAll('.copy-btn');
 
@@ -16,8 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        latValueEl.value = formatCoordinate(latitude);
-        lngValueEl.value = formatCoordinate(longitude);
+        const formattedLat = formatCoordinate(latitude);
+        const formattedLng = formatCoordinate(longitude);
+
+        coordsValueEl.value = `${formattedLat} | ${formattedLng}`;
 
         loadingEl.classList.add('hidden');
         locationDataEl.classList.remove('hidden');
@@ -26,8 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const showError = (error) => {
         loadingEl.classList.add('hidden');
         errorMessageEl.classList.remove('hidden');
-        
-        switch(error.code) {
+
+        switch (error.code) {
             case error.PERMISSION_DENIED:
                 errorMessageEl.textContent = "Usuário negou a solicitação de Geolocalização.";
                 break;
@@ -58,23 +59,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Copy to clipboard functionality
     let toastTimeout;
-    
+
     copyBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-target');
             const inputEl = document.getElementById(targetId);
-            
+
             // Select text and copy
             inputEl.select();
             inputEl.setSelectionRange(0, 99999); // For mobile devices
-            
+
             navigator.clipboard.writeText(inputEl.value).then(() => {
                 // Show toast
                 toastEl.classList.add('show');
-                
+
                 // Visual feedback on button
                 btn.classList.add('copied');
-                
+
                 // Reset visual feedback
                 clearTimeout(toastTimeout);
                 toastTimeout = setTimeout(() => {
